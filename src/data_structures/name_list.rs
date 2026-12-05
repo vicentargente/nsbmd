@@ -139,6 +139,18 @@ impl<T> NameList<T> {
     pub fn data_iter_mut(&mut self) -> impl Iterator<Item = &mut T> {
         self.data.iter_mut()
     }
+    
+    pub fn get_data_first(&self) -> Option<&T> {
+        self.data.first()
+    }
+
+    pub fn get_data_last(&self) -> Option<&T> {
+        self.data.last()
+    }
+
+    pub fn data_windows(&self, size: usize) -> std::slice::Windows<'_, T> {
+        self.data.windows(size)
+    }
 
     pub fn names_iter(&self) -> impl Iterator<Item = &Name> {
         self.names.iter()

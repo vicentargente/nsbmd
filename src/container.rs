@@ -64,7 +64,9 @@ impl Container {
                 Type::TEX => {
                     self.files.tex[local_index].write_bytes(&mut bytes[file_offset..])?;
                 },
-                Type::JNT => todo!(),
+                Type::JNT => {
+                    self.files.jnt[local_index].write_bytes(&mut bytes[file_offset..])?;
+                },
                 Type::PAT => todo!(),
                 Type::SRT => todo!(),
             }
@@ -139,7 +141,7 @@ impl Container {
                     tex.push(tex_file);
                 },
                 Type::JNT => {
-                    let jnt_file = Jnt::from_bytes(&bytes[offset..])?;
+                    let jnt_file = Jnt::from_bytes(&bytes[offset..], debug_info)?;
 
                     sorted_indices.push((Type::JNT, jnt.len()));
                     jnt.push(jnt_file);
@@ -186,7 +188,10 @@ impl Container {
                     // self.files.tex[local_index].rebase();
                     self.files.tex[local_index].size() as u32
                 },
-                Type::JNT => todo!(),
+                Type::JNT => {
+                    self.files.jnt[local_index].rebase();
+                    self.files.jnt[local_index].size() as u32
+                },
                 Type::PAT => todo!(),
                 Type::SRT => todo!(),
             };
@@ -227,6 +232,22 @@ impl Container {
 
     pub fn tex_iter_mut(&mut self) -> impl Iterator<Item = &mut Tex> {
         self.files.tex.iter_mut()
+    }
+
+    pub fn get_jnt(&self, index: usize) -> Option<&Jnt> {
+        self.files.jnt.get(index)
+    }
+
+    pub fn get_jnt_mut(&mut self, index: usize) -> Option<&mut Jnt> {
+        self.files.jnt.get_mut(index)
+    }
+
+    pub fn jnt_iter(&self) -> impl Iterator<Item = &Jnt> {
+        self.files.jnt.iter()
+    }
+
+    pub fn jnt_iter_mut(&mut self) -> impl Iterator<Item = &mut Jnt> {
+        self.files.jnt.iter_mut()
     }
 }
 
