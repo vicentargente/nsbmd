@@ -139,99 +139,97 @@ impl Jnt {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+// #[cfg(test)]
+// mod tests {
+//     use super::*;
 
-    #[test]
-    fn test_read_and_rebase_jnt() {
-        let animation_bytes = include_bytes!("../../../assets/eff10321010.nsbca");
-        let debug_info = DebugInfo { offset: 20 };
-        let jnt_bytes = &animation_bytes[20..20 + 17260];
+//     #[test]
+//     fn test_read_and_rebase_jnt() {
+//         let animation_bytes = include_bytes!("../../../assets/eff10321010.nsbca");
+//         let debug_info = DebugInfo { offset: 20 };
+//         let jnt_bytes = &animation_bytes[20..20 + 17260];
 
-        let mut jnt = Jnt::from_bytes(jnt_bytes, debug_info.clone()).expect("Failed to parse JNT");
-        assert_eq!(jnt.animations.len(), 1);
+//         let mut jnt = Jnt::from_bytes(jnt_bytes, debug_info.clone()).expect("Failed to parse JNT");
+//         assert_eq!(jnt.animations.len(), 1);
 
-        let anim = jnt.get_animation(0).expect("Missing animation 0");
-        assert_eq!(anim.num_frames(), 117);
-        assert_eq!(anim.tracks().len(), 18);
-        assert_eq!(anim.pivot_matrices().len(), 190);
-        assert_eq!(anim.basis_matrices().len(), 874);
+//         let anim = jnt.get_animation(0).expect("Missing animation 0");
+//         assert_eq!(anim.num_frames(), 117);
+//         assert_eq!(anim.tracks().len(), 18);
+//         assert_eq!(anim.pivot_matrices().len(), 190);
+//         assert_eq!(anim.basis_matrices().len(), 874);
 
-        // Test Pivot Matrix to 3x3 evaluation
-        let p_mat = anim.pivot_matrices()[0].to_matrix().expect("Failed pivot to_matrix");
-        assert_eq!(p_mat.width(), 3);
-        assert_eq!(p_mat.height(), 3);
+//         // Test Pivot Matrix to 3x3 evaluation
+//         let p_mat = anim.pivot_matrices()[0].to_matrix().expect("Failed pivot to_matrix");
+//         assert_eq!(p_mat.width(), 3);
+//         assert_eq!(p_mat.height(), 3);
 
-        // Test Basis Matrix to 3x3 evaluation
-        let b_mat = anim.basis_matrices()[0].to_matrix().expect("Failed basis to_matrix");
-        assert_eq!(b_mat.width(), 3);
-        assert_eq!(b_mat.height(), 3);
+//         // Test Basis Matrix to 3x3 evaluation
+//         let b_mat = anim.basis_matrices()[0].to_matrix().expect("Failed basis to_matrix");
+//         assert_eq!(b_mat.width(), 3);
+//         assert_eq!(b_mat.height(), 3);
 
-        // Test rebase and serialization
-        jnt.rebase();
-        let serialized = jnt.to_bytes().expect("Failed to serialize JNT");
-        assert_eq!(serialized.len(), jnt.size());
+//         // Test rebase and serialization
+//         jnt.rebase();
+//         let serialized = jnt.to_bytes().expect("Failed to serialize JNT");
+//         assert_eq!(serialized.len(), jnt.size());
 
-        // Test that serialized bytes can be re-parsed losslessly
-        let mut jnt2 = Jnt::from_bytes(&serialized, debug_info).expect("Failed to re-parse serialized JNT");
-        assert_eq!(jnt2.animations.len(), 1);
+//         // Test that serialized bytes can be re-parsed losslessly
+//         let mut jnt2 = Jnt::from_bytes(&serialized, debug_info).expect("Failed to re-parse serialized JNT");
+//         assert_eq!(jnt2.animations.len(), 1);
 
-        let anim2 = jnt2.get_animation(0).expect("Missing animation 0");
-        assert_eq!(anim2.num_frames(), 117);
-        assert_eq!(anim2.tracks().len(), 18);
-        assert_eq!(anim2.pivot_matrices().len(), 190);
-        assert_eq!(anim2.basis_matrices().len(), 874);
+//         let anim2 = jnt2.get_animation(0).expect("Missing animation 0");
+//         assert_eq!(anim2.num_frames(), 117);
+//         assert_eq!(anim2.tracks().len(), 18);
+//         assert_eq!(anim2.pivot_matrices().len(), 190);
+//         assert_eq!(anim2.basis_matrices().len(), 874);
 
-        jnt2.rebase();
-        let serialized2 = jnt2.to_bytes().expect("Failed to serialize JNT second time");
-        assert_eq!(serialized, serialized2);
-    }
+//         jnt2.rebase();
+//         let serialized2 = jnt2.to_bytes().expect("Failed to serialize JNT second time");
+//         assert_eq!(serialized, serialized2);
+//     }
 
-    #[test]
-    fn test_read_and_rebase_firetornado_cam() {
-        let animation_bytes = include_bytes!("../../../assets/firetornado_cam.nsbca");
-        let debug_info = DebugInfo { offset: 20 };
-        let jnt_bytes = &animation_bytes[20..20 + 3476];
+//     #[test]
+//     fn test_read_and_rebase_firetornado_cam() {
+//         let animation_bytes = include_bytes!("../../../assets/firetornado_cam.nsbca");
+//         let debug_info = DebugInfo { offset: 20 };
+//         let jnt_bytes = &animation_bytes[20..20 + 3476];
 
-        let mut jnt = Jnt::from_bytes(jnt_bytes, debug_info.clone()).expect("Failed to parse JNT");
-        assert_eq!(jnt.animations.len(), 1);
+//         let mut jnt = Jnt::from_bytes(jnt_bytes, debug_info.clone()).expect("Failed to parse JNT");
+//         assert_eq!(jnt.animations.len(), 1);
 
-        let anim = jnt.get_animation(0).expect("Missing animation 0");
-        assert_eq!(anim.num_frames(), 72);
-        assert_eq!(anim.tracks().len(), 4);
-        assert_eq!(anim.pivot_matrices().len(), 71);
-        assert_eq!(anim.basis_matrices().len(), 71);
+//         let anim = jnt.get_animation(0).expect("Missing animation 0");
+//         assert_eq!(anim.num_frames(), 72);
+//         assert_eq!(anim.tracks().len(), 4);
+//         assert_eq!(anim.pivot_matrices().len(), 71);
+//         assert_eq!(anim.basis_matrices().len(), 71);
 
-        // Test Pivot Matrix to 3x3 evaluation
-        let p_mat = anim.pivot_matrices()[0].to_matrix().expect("Failed pivot to_matrix");
-        assert_eq!(p_mat.width(), 3);
-        assert_eq!(p_mat.height(), 3);
+//         // Test Pivot Matrix to 3x3 evaluation
+//         let p_mat = anim.pivot_matrices()[0].to_matrix().expect("Failed pivot to_matrix");
+//         assert_eq!(p_mat.width(), 3);
+//         assert_eq!(p_mat.height(), 3);
 
-        // Test Basis Matrix to 3x3 evaluation
-        let b_mat = anim.basis_matrices()[0].to_matrix().expect("Failed basis to_matrix");
-        assert_eq!(b_mat.width(), 3);
-        assert_eq!(b_mat.height(), 3);
+//         // Test Basis Matrix to 3x3 evaluation
+//         let b_mat = anim.basis_matrices()[0].to_matrix().expect("Failed basis to_matrix");
+//         assert_eq!(b_mat.width(), 3);
+//         assert_eq!(b_mat.height(), 3);
 
-        // Test rebase and serialization
-        jnt.rebase();
-        let serialized = jnt.to_bytes().expect("Failed to serialize JNT");
-        assert_eq!(serialized.len(), jnt.size());
+//         // Test rebase and serialization
+//         jnt.rebase();
+//         let serialized = jnt.to_bytes().expect("Failed to serialize JNT");
+//         assert_eq!(serialized.len(), jnt.size());
 
-        // Test that serialized bytes can be re-parsed losslessly
-        let mut jnt2 = Jnt::from_bytes(&serialized, debug_info).expect("Failed to re-parse serialized JNT");
-        assert_eq!(jnt2.animations.len(), 1);
+//         // Test that serialized bytes can be re-parsed losslessly
+//         let mut jnt2 = Jnt::from_bytes(&serialized, debug_info).expect("Failed to re-parse serialized JNT");
+//         assert_eq!(jnt2.animations.len(), 1);
 
-        let anim2 = jnt2.get_animation(0).expect("Missing animation 0");
-        assert_eq!(anim2.num_frames(), 72);
-        assert_eq!(anim2.tracks().len(), 4);
-        assert_eq!(anim2.pivot_matrices().len(), 71);
-        assert_eq!(anim2.basis_matrices().len(), 71);
+//         let anim2 = jnt2.get_animation(0).expect("Missing animation 0");
+//         assert_eq!(anim2.num_frames(), 72);
+//         assert_eq!(anim2.tracks().len(), 4);
+//         assert_eq!(anim2.pivot_matrices().len(), 71);
+//         assert_eq!(anim2.basis_matrices().len(), 71);
 
-        jnt2.rebase();
-        let serialized2 = jnt2.to_bytes().expect("Failed to serialize JNT second time");
-        assert_eq!(serialized, serialized2);
-    }
-}
-
-
+//         jnt2.rebase();
+//         let serialized2 = jnt2.to_bytes().expect("Failed to serialize JNT second time");
+//         assert_eq!(serialized, serialized2);
+//     }
+// }

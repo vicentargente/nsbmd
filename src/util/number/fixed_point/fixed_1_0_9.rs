@@ -235,7 +235,6 @@ impl Debug for Fixed1_0_9 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::f32::EPSILON;
 
     #[test]
     fn test_from_i16_max_positive() {
@@ -262,7 +261,7 @@ mod tests {
         let a = Fixed1_0_9::from_f32(0.5);
         let b = Fixed1_0_9::from_f32(0.25);
         let sum = a + b;
-        assert!((sum.to_f32() - 0.75).abs() < EPSILON);
+        assert!((sum.to_f32() - 0.75).abs() < f32::EPSILON);
     }
 
     #[test]
@@ -279,7 +278,7 @@ mod tests {
         let a = Fixed1_0_9::from_f32(0.75);
         let b = Fixed1_0_9::from_f32(0.25);
         let diff = a - b;
-        assert!((diff.to_f32() - 0.5).abs() < EPSILON);
+        assert!((diff.to_f32() - 0.5).abs() < f32::EPSILON);
     }
 
     #[test]
@@ -296,7 +295,7 @@ mod tests {
         let a = Fixed1_0_9::from_f32(0.5);
         let b = Fixed1_0_9::from_f32(0.5);
         let product = a * b;
-        assert!((product.to_f32() - 0.25).abs() < EPSILON);
+        assert!((product.to_f32() - 0.25).abs() < f32::EPSILON);
     }
 
     #[test]
