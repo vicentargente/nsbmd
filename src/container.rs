@@ -68,7 +68,9 @@ impl Container {
                     self.files.jnt[local_index].write_bytes(&mut bytes[file_offset..])?;
                 },
                 Type::PAT => todo!(),
-                Type::SRT => todo!(),
+                Type::SRT => {
+                    self.files.srt[local_index].write_bytes(&mut bytes[file_offset..])?;
+                },
             }
         }
 
@@ -153,7 +155,7 @@ impl Container {
                     pat.push(pat_file);
                 },
                 Type::SRT => {
-                    let srt_file = Srt::from_bytes(&bytes[offset..])?;
+                    let srt_file = Srt::from_bytes(&bytes[offset..], debug_info)?;
 
                     sorted_indices.push((Type::SRT, srt.len()));
                     srt.push(srt_file);
@@ -193,7 +195,10 @@ impl Container {
                     self.files.jnt[local_index].size() as u32
                 },
                 Type::PAT => todo!(),
-                Type::SRT => todo!(),
+                Type::SRT => {
+                    self.files.srt[local_index].rebase();
+                    self.files.srt[local_index].size() as u32
+                },
             };
 
             prev_offset = offset;
@@ -248,6 +253,22 @@ impl Container {
 
     pub fn jnt_iter_mut(&mut self) -> impl Iterator<Item = &mut Jnt> {
         self.files.jnt.iter_mut()
+    }
+
+    pub fn get_srt(&self, index: usize) -> Option<&Srt> {
+        self.files.srt.get(index)
+    }
+
+    pub fn get_srt_mut(&mut self, index: usize) -> Option<&mut Srt> {
+        self.files.srt.get_mut(index)
+    }
+
+    pub fn srt_iter(&self) -> impl Iterator<Item = &Srt> {
+        self.files.srt.iter()
+    }
+
+    pub fn srt_iter_mut(&mut self) -> impl Iterator<Item = &mut Srt> {
+        self.files.srt.iter_mut()
     }
 }
 
