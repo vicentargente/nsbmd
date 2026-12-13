@@ -155,6 +155,14 @@ impl MaterialList {
     pub fn names_iter_mut(&mut self) -> impl Iterator<Item = &mut Name> {
         self.materials.names_iter_mut()
     }
+
+    pub fn texture_pairing_list(&self) -> &TexturePairingList {
+        &self.texture_pairing_list
+    }
+
+    pub fn palette_pairing_list(&self) -> &PalettePairingList {
+        &self.palette_pairing_list
+    }
 }
 
 impl<Idx> Index<Idx> for MaterialList
@@ -263,6 +271,22 @@ impl Material {
 
     pub fn texture_height(&self) -> u16 {
         self.texture_height
+    }
+
+    pub fn dif_amb(&self) -> u32 {
+        self.dif_amb
+    }
+
+    pub fn spe_emi(&self) -> u32 {
+        self.spe_emi
+    }
+
+    pub fn polygon_attr(&self) -> u32 {
+        self.polygon_attr
+    }
+
+    pub fn teximage_params(&self) -> TexImageParams {
+        self.teximage_params
     }
 }
 
@@ -420,6 +444,22 @@ impl TexturePairingList {
             offset += pairing.count as u16;
         }
     }
+
+    pub fn len(&self) -> usize {
+        self.texture_pairings.len()
+    }
+
+    pub fn get_name(&self, index: usize) -> Option<&Name> {
+        self.texture_pairings.get_name(index)
+    }
+
+    pub fn get(&self, index: usize) -> Option<&MaterialIdxList> {
+        self.texture_pairings.get(index)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (&Name, &MaterialIdxList)> {
+        self.texture_pairings.names_iter().zip(self.texture_pairings.data_iter())
+    }
 }
 
 
@@ -488,6 +528,22 @@ impl PalettePairingList {
             offset += pairing.count as u16;
         }
     }
+
+    pub fn len(&self) -> usize {
+        self.palette_pairings.len()
+    }
+
+    pub fn get_name(&self, index: usize) -> Option<&Name> {
+        self.palette_pairings.get_name(index)
+    }
+
+    pub fn get(&self, index: usize) -> Option<&MaterialIdxList> {
+        self.palette_pairings.get(index)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (&Name, &MaterialIdxList)> {
+        self.palette_pairings.names_iter().zip(self.palette_pairings.data_iter())
+    }
 }
 
 
@@ -537,6 +593,10 @@ impl MaterialIdxList {
 
     pub fn rebase(&mut self) {
         self.count = self.indices.len() as u8;
+    }
+
+    pub fn indices(&self) -> &[u8] {
+        &self.indices
     }
 }
 

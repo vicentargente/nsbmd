@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use crate::{data_structures::name_list::NameList, error::AppError, traits::BinarySerializable};
+use crate::{data_structures::{name::Name, name_list::NameList}, error::AppError, traits::BinarySerializable};
 
 #[derive(Debug, Clone)]
 pub struct PaletteList {
@@ -23,6 +23,22 @@ impl PaletteList {
 
         self.palettes.write_bytes(buffer)
     }
+
+    pub fn len(&self) -> usize {
+        self.palettes.len()
+    }
+
+    pub fn get_palette(&self, index: usize) -> Option<&Palette> {
+        self.palettes.get(index)
+    }
+
+    pub fn get_palette_name(&self, index: usize) -> Option<&Name> {
+        self.palettes.get_name(index)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = &Palette> {
+        self.palettes.data_iter()
+    }
 }
 
 
@@ -35,6 +51,10 @@ pub struct Palette {
 
 impl Palette {
     const SIZE: usize = 4;
+
+    pub fn pltt_base(&self) -> PlttBase {
+        self.pltt_base
+    }
 }
 
 impl BinarySerializable for Palette {

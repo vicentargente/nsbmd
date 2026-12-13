@@ -39,6 +39,14 @@ impl TextureList {
     pub fn size(&self) -> usize {
         self.textures.size()
     }
+
+    pub fn len(&self) -> usize {
+        self.textures.len()
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = &Texture> {
+        self.textures.data_iter()
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -56,6 +64,10 @@ impl Texture {
 
     pub fn height(&self) -> u16 {
         self.width_height.height()
+    }
+
+    pub fn teximage_params(&self) -> TeximageParams {
+        self.teximage_params
     }
 }
 
@@ -126,7 +138,7 @@ impl TeximageParams {
     }
 
     pub fn texture_format(&self) -> u8 {
-        ((self.data >> 26) & 0x03) as u8
+        ((self.data >> 26) & 0x07) as u8
     }
 
     pub fn palette_color_0_transparent(&self) -> bool {

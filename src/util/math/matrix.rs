@@ -69,6 +69,10 @@ impl Matrix {
         }
     }
 
+    pub fn data(&self) -> &[f32] {
+        &self.data
+    }
+
     pub fn swap_rows(&mut self, row_1: u32, row_2: u32) -> Result<(), AppError> {
         if row_1 >= self.height {
             return Err(AppError::new(&format!("row_1 cannot exceeded height. Given: {}, Max allowed: {}", row_1, self.height - 1)));

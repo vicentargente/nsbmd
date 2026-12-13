@@ -131,4 +131,12 @@ impl Mdl {
     pub fn model_iter_mut(&mut self) -> impl Iterator<Item = &mut Model> {
         self.models_data.iter_mut()
     }
+
+    pub fn len(&self) -> usize {
+        self.models_data.len()
+    }
+
+    pub fn get_model_name(&self, index: usize) -> Option<&crate::data_structures::name::Name> {
+        self.models.get_name(index)
+    }
 }

@@ -181,6 +181,7 @@ impl ModelRenderCmdExecutor<'_> {
                 // Preserve affine homogeneous coordinates
                 blended_matrix.set(3, 3, 1.0)?;
 
+                self.current_matrix = blended_matrix.clone();
                 self.matrix_stack[store_index] = blended_matrix;
 
                 let skin_blend_signature_vec = data.terms.iter()

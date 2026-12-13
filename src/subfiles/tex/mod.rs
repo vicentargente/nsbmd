@@ -22,7 +22,8 @@ pub struct Tex {
     compressed_texture_4x4_data_offset: u32, // Compressed Texture Offset for 4x4-Texel Data
     compressed_texture_4x4_attr_offset: u32, // Compressed Texture Offset for 4x4-Texel Attr
     padding_4: u32, // 0
-    palette_data_size: u32, // length / 8
+    palette_data_size: u16, // length / 8
+    palette_flag: u16, // NNSG3dResPlttInfo::flag (e.g. 0x8000)
     palette_list_offset: u32, // Palette list offset
     palette_data_offset: u32,
 
@@ -32,6 +33,8 @@ pub struct Tex {
     palette_list: PaletteList,
 
     texture_data: Vec<u8>,
+    compressed_texture_4x4_data: Vec<u8>,
+    compressed_texture_4x4_attr: Vec<u8>,
     palette_data: Vec<u8>,
 
     // Debug info
@@ -64,7 +67,8 @@ impl Tex {
         let compressed_texture_4x4_data_offset = u32::from_le_bytes([bytes[36], bytes[37], bytes[38], bytes[39]]);
         let compressed_texture_4x4_attr_offset = u32::from_le_bytes([bytes[40], bytes[41], bytes[42], bytes[43]]);
         let padding_4 = u32::from_le_bytes([bytes[44], bytes[45], bytes[46], bytes[47]]);
-        let palette_data_size = u32::from_le_bytes([bytes[48], bytes[49], bytes[50], bytes[51]]);
+        let palette_data_size = u16::from_le_bytes([bytes[48], bytes[49]]);
+        let palette_flag = u16::from_le_bytes([bytes[50], bytes[51]]);
         let palette_list_offset = u32::from_le_bytes([bytes[52], bytes[53], bytes[54], bytes[55]]);
         let palette_data_offset = u32::from_le_bytes([bytes[56], bytes[57], bytes[58], bytes[59]]);
         
@@ -73,7 +77,23 @@ impl Tex {
         let palette_list = PaletteList::from_bytes(&bytes[palette_list_offset as usize..])?;
 
         let texture_data = bytes[texture_data_offset as usize..texture_data_offset as usize + texture_data_size as usize * 8].to_vec();
-        let palette_data = bytes[palette_data_offset as usize..palette_data_offset as usize + palette_data_size as usize * 8].to_vec();
+        let compressed_4x4_len = compressed_texture_data_size as usize * 8;
+        let compressed_texture_4x4_data = if compressed_4x4_len > 0 {
+            bytes[compressed_texture_4x4_data_offset as usize..compressed_texture_4x4_data_offset as usize + compressed_4x4_len].to_vec()
+        } else {
+            Vec::new()
+        };
+        let compressed_4x4_attr_len = compressed_texture_data_size as usize * 4;
+        let compressed_texture_4x4_attr = if compressed_4x4_attr_len > 0 {
+            bytes[compressed_texture_4x4_attr_offset as usize..compressed_texture_4x4_attr_offset as usize + compressed_4x4_attr_len].to_vec()
+        } else {
+            Vec::new()
+        };
+        let palette_end = palette_data_offset as usize + palette_data_size as usize * 8;
+        if palette_end > bytes.len() {
+            return Err(AppError::new("Tex palette data out of bounds"));
+        }
+        let palette_data = bytes[palette_data_offset as usize..palette_end].to_vec();
 
         let tex = Tex {
             stamp,
@@ -91,6 +111,7 @@ impl Tex {
             compressed_texture_4x4_attr_offset,
             padding_4,
             palette_data_size,
+            palette_flag,
             palette_list_offset,
             palette_data_offset,
 
@@ -98,6 +119,8 @@ impl Tex {
             compressed_texture_list,
             palette_list,
             texture_data,
+            compressed_texture_4x4_data,
+            compressed_texture_4x4_attr,
             palette_data,
 
             _debug_info: debug_info
@@ -125,7 +148,8 @@ impl Tex {
         buffer[36..40].copy_from_slice(&self.compressed_texture_4x4_data_offset.to_le_bytes());
         buffer[40..44].copy_from_slice(&self.compressed_texture_4x4_attr_offset.to_le_bytes());
         buffer[44..48].copy_from_slice(&self.padding_4.to_le_bytes());
-        buffer[48..52].copy_from_slice(&self.palette_data_size.to_le_bytes());
+        buffer[48..50].copy_from_slice(&self.palette_data_size.to_le_bytes());
+        buffer[50..52].copy_from_slice(&self.palette_flag.to_le_bytes());
         buffer[52..56].copy_from_slice(&self.palette_list_offset.to_le_bytes());
         buffer[56..60].copy_from_slice(&self.palette_data_offset.to_le_bytes());
         self.texture_list.write_bytes(&mut buffer[self.texture_list_offset as usize..])?;
@@ -148,5 +172,25 @@ impl Tex {
 
     pub fn texture_list_mut(&mut self) -> &mut TextureList {
         &mut self.texture_list
+    }
+
+    pub fn palette_list(&self) -> &PaletteList {
+        &self.palette_list
+    }
+
+    pub fn texture_data(&self) -> &[u8] {
+        &self.texture_data
+    }
+
+    pub fn compressed_texture_4x4_data(&self) -> &[u8] {
+        &self.compressed_texture_4x4_data
+    }
+
+    pub fn compressed_texture_4x4_attr(&self) -> &[u8] {
+        &self.compressed_texture_4x4_attr
+    }
+
+    pub fn palette_data(&self) -> &[u8] {
+        &self.palette_data
     }
 }

@@ -10,9 +10,9 @@ impl Fixed1_3_6 {
     const FRACTIONAL_BITS: usize = 6;
 
     const FRACTIONAL_MASK: i16 = (1 << Self::FRACTIONAL_BITS) - 1;
-    const NUMBER_DATA_MASK: i16 = (1 << (Self::FRACTIONAL_BITS + 1)) - 1;
+    const NUMBER_DATA_MASK: i16 = (1 << (1 + Self::_INTEGER_BITS + Self::FRACTIONAL_BITS)) - 1;
     const VOID_DATA_MASK: i16 = !Self::NUMBER_DATA_MASK;
-    const SIGN_MASK: i16 = 1 << (Self::FRACTIONAL_BITS + 1);
+    const SIGN_MASK: i16 = 1 << (Self::_INTEGER_BITS + Self::FRACTIONAL_BITS);
 
     pub fn from_i16(value: i16) -> Self {
         let masked = value & Fixed1_3_6::NUMBER_DATA_MASK;

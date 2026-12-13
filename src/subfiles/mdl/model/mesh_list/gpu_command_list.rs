@@ -1234,8 +1234,8 @@ pub struct Vtx10Params {
 
 impl Vtx10Params {
     pub fn from_bytes(bytes: &[u8]) -> Result<Vtx10Params, AppError> {
-        if bytes.len() < 8 {
-            return Err(AppError::new("Vtx10Params needs at least 8 bytes"));
+        if bytes.len() < 4 {
+            return Err(AppError::new("Vtx10Params needs at least 4 bytes"));
         }
 
         let full_0 = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
@@ -1418,9 +1418,9 @@ impl VtxDiffParams {
 
         let full_0 = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
 
-        let x_i16 = (full_0 & 0x3FF) as i16;
-        let y_i16 = ((full_0 >> 10) & 0x3FF) as i16;
-        let z_i16 = ((full_0 >> 20) & 0x3FF) as i16;
+        let x_i16 = (((full_0 & 0x3FF) as i16) << 6) >> 6;
+        let y_i16 = ((((full_0 >> 10) & 0x3FF) as i16) << 6) >> 6;
+        let z_i16 = ((((full_0 >> 20) & 0x3FF) as i16) << 6) >> 6;
 
         let x = Fixed1_3_12::from(x_i16);
         let y = Fixed1_3_12::from(y_i16);
