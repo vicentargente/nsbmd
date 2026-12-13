@@ -67,7 +67,9 @@ impl Container {
                 Type::JNT => {
                     self.files.jnt[local_index].write_bytes(&mut bytes[file_offset..])?;
                 },
-                Type::PAT => todo!(),
+                Type::PAT => {
+                    self.files.pat[local_index].write_bytes(&mut bytes[file_offset..])?;
+                },
                 Type::SRT => todo!(),
             }
         }
@@ -147,7 +149,7 @@ impl Container {
                     jnt.push(jnt_file);
                 },
                 Type::PAT => {
-                    let pat_file = Pat::from_bytes(&bytes[offset..])?;
+                    let pat_file = Pat::from_bytes(&bytes[offset..], debug_info)?;
 
                     sorted_indices.push((Type::PAT, pat.len()));
                     pat.push(pat_file);
@@ -192,7 +194,10 @@ impl Container {
                     self.files.jnt[local_index].rebase();
                     self.files.jnt[local_index].size() as u32
                 },
-                Type::PAT => todo!(),
+                Type::PAT => {
+                    self.files.pat[local_index].rebase();
+                    self.files.pat[local_index].size() as u32
+                },
                 Type::SRT => todo!(),
             };
 
@@ -248,6 +253,22 @@ impl Container {
 
     pub fn jnt_iter_mut(&mut self) -> impl Iterator<Item = &mut Jnt> {
         self.files.jnt.iter_mut()
+    }
+
+    pub fn get_pat(&self, index: usize) -> Option<&Pat> {
+        self.files.pat.get(index)
+    }
+
+    pub fn get_pat_mut(&mut self, index: usize) -> Option<&mut Pat> {
+        self.files.pat.get_mut(index)
+    }
+
+    pub fn pat_iter(&self) -> impl Iterator<Item = &Pat> {
+        self.files.pat.iter()
+    }
+
+    pub fn pat_iter_mut(&mut self) -> impl Iterator<Item = &mut Pat> {
+        self.files.pat.iter_mut()
     }
 }
 
